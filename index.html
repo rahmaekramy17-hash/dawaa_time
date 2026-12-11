@@ -93,7 +93,7 @@ function checkReminders(){
   const hour=d.getHours()%12||12;
   const minute=String(d.getMinutes()).padStart(2,'0');
 
-  const current=${hour}:`${minute} ${d.getHours()<12?'AM':'PM'}`;
+  const current=`${hour}:${minute} ${d.getHours()<12?'AM':'PM'}`;
   const day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 
   (S.meds||[]).forEach(m=>{
