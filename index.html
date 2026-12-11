@@ -119,7 +119,7 @@ const current = ${hour}:${minute} ${d.getHours() < 12 ? 'AM' : 'PM'};
     (m.times||[]).forEach(t=>{
       if(String(t).trim().toUpperCase()!== current.toUpperCase()) return;
 
-      const key=dawaa_notice_${day}_${m.id}_${t}`;
+      const key=`dawaa_notice_${day}_${m.id}_${t}`;
       if(localStorage.getItem(key)) return;
 
       localStorage.setItem(key,'1');
