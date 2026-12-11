@@ -57,7 +57,7 @@ function prep(f) {
 
       c.toBlob(b => res(b || f), 'image/png');
     };
-
+ 
     im.onerror = () => res(f);
     im.src = URL.createObjectURL(f);
   }); 
