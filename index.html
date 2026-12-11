@@ -86,32 +86,52 @@ function enableNotifications(){
     }
   });
 }
+function enableNotifications(){
+  if(!('Notification' in window)){
+    alert('Your browser does not support notifications.');
+    return;
+  }
+
+  Notification.requestPermission().then(permission=>{
+    if(permission==='granted'){
+      new Notification('Dawaa Time',{
+        body:'Notifications enabled successfully.'
+      });
+      checkReminders();
+    }else{
+      alert('Please allow notifications in browser settings.');
+    }
+  });
+}
+
 function checkReminders(){
-  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  if(!('Notification' in window) ||
+     Notification.permission!=='granted') return;
 
   const d=new Date();
   const hour=d.getHours()%12||12;
   const minute=String(d.getMinutes()).padStart(2,'0');
 
-  const current=`${hour}:${minute} ${d.getHours()<12?'AM':'PM'}`;
-  const day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  const current=${hour}:${minute} ${d.getHours()<12?'AM':'PM'};
+  const day=${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()};
 
   (S.meds||[]).forEach(m=>{
     (m.times||[]).forEach(t=>{
       if(t.toUpperCase()!==current.toUpperCase()) return;
 
-      const key=`dawaa_notice_${day}_${m.id}_${t}`;
+      const key=dawaa_notice_${day}_${m.id}_${t};
       if(localStorage.getItem(key)) return;
 
       localStorage.setItem(key,'1');
 
-      new Notification(`Dawaa Time: ${m.name}`,{
+      new Notification(Dawaa Time: ${m.name},{
         body:'It is your scheduled reminder time.'
       });
     });
   });
 }
-setInterval(checkReminders, 15000);
+
+setInterval(checkReminders,15000);
 function ask(){const m=S.meds.find(x=>x.id==g('rm'));if(!S.photo)return er('A photo of the new prescription is required.');if(!g('nd')||g('nd')!=g('n2'))return er('Type the new dose twice, the same both times.');if(!S.pin){if(!/^\d{4}$/.test(g('pn')))return er('Create a 4-digit PIN.');S.pin=g('pn')}else if(g('pn')!=S.pin)return er('Wrong PIN.');S.reqs.push({id:Date.now(),mid:m.id,name:m.name+' '+m.strength,old:m.dose,nw:g('nd'),why:g('why'),st:'Pending'});S.photo=0;go('sent')}
 function dec(id,ok){const r=S.reqs.find(x=>x.id==id);r.st=ok?'Approved':'Rejected';if(ok){const m=S.meds.find(x=>x.id==r.mid);if(m)m.dose=r.nw;if(r.sr!=null)S.srows[r.sr].dose=r.nw}S.chg.push({when:now(),med:r.name,old:r.old,nw:r.nw,why:r.why,res:r.st});R()}
 const V={
