@@ -87,26 +87,25 @@ function enableNotifications(){
   });
 }
 function checkReminders(){
-  if(!('Notification' in window) ||
-     Notification.permission!=='granted') return;
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
 
   const d=new Date();
   const hour=d.getHours()%12||12;
   const minute=String(d.getMinutes()).padStart(2,'0');
 
-  const current=${hour}:${minute} ${d.getHours()<12?'AM':'PM'};
-  const day=${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()};
+  const current=${hour}:`${minute} ${d.getHours()<12?'AM':'PM'}`;
+  const day=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 
   (S.meds||[]).forEach(m=>{
     (m.times||[]).forEach(t=>{
       if(t.toUpperCase()!==current.toUpperCase()) return;
 
-      const key=dawaa_notice_${day}_${m.id}_${t};
+      const key=`dawaa_notice_${day}_${m.id}_${t}`;
       if(localStorage.getItem(key)) return;
 
       localStorage.setItem(key,'1');
 
-      new Notification(Dawaa Time: ${m.name},{
+      new Notification(`Dawaa Time: ${m.name}`,{
         body:'It is your scheduled reminder time.'
       });
     });
