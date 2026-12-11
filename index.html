@@ -31,7 +31,37 @@ if(!o.name){const c=(t.match(/[a-z]{5,}/g)||[]).filter(w=>!SKIP.test(w)).sort((a
 const m=t.match(/(\d+(?:[.,]\d+)?)\s?(mg|mcg|µg|iu|g|ml)\b/);if(m)o.strength=m[1]+' '+m[2];
 if(/insulin|\bpen\b/.test(t))o.form='Insulin';else if(/inhal|puff|aerosol/.test(t)||/^(ventolin|salbutamol|seretide|symbicort|pulmicort|flixotide|atrovent)$/i.test(o.name))o.form='Inhaler';else if(/syrup|suspension/.test(t))o.form='Syrup';else if(/capsule|caps\b/.test(t))o.form='Capsule';
 return o}
-function prep(f){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(2.5,2200/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(im,0,0,w,h);c.toBlob(b=>res(b||f),'image/png')};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+function prep(f) {
+  return new Promise(res => {
+    const im = new Image();
+
+    im.onload = () => {
+      const maxSide = 2800;
+      const scale = Math.min(
+        3,
+        maxSide / Math.max(im.width, im.height)
+      );
+
+      const w = Math.round(im.width * scale);
+      const h = Math.round(im.height * scale);
+
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true;
+      x.imageSmoothingQuality = 'high';
+      x.filter = 'grayscale(1) contrast(1.7)';
+      x.drawImage(im, 0, 0, w, h);
+
+      c.toBlob(b => res(b || f), 'image/png');
+    };
+
+    im.onerror = () => res(f);
+    im.src = URL.createObjectURL(f);
+  });
+}
 async function read(){if(!S.photo||!S.file)return er('Choose or take a photo first.');$('pv').textContent='Reading the text… the first time can take a minute.';try{const r=await Tesseract.recognize(await prep(S.file),'eng'),tx=r.data.text||'';S.d={...parse(tx,r.data.words),read:1,raw:tx};go('conf')}catch(e){$('pv').textContent='Could not read the photo. Try a clearer photo, or use Enter manually.'}}
 function conf(){if(!g('a')||!g('b'))return er('Name and strength are required.');S.d={...S.d,name:g('a'),strength:g('b'),form:g('f'),cond:g('k')};go('sch')}
 function tm(){const n=+g('n');[0,1,2,3].forEach(i=>$('t'+i).style.display=i<n?'':'none')}
